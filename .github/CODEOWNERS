@@ -1,0 +1,19 @@
+# Ficheros sensibles: cualquier PR que los toque necesita la aprobación del
+# responsable técnico, también en la rama `test` (ver AGENTS.md §2).
+# Para que se aplique, las reglas de `main` y `test` deben tener activado
+# "Require review from Code Owners".
+
+/.github/                     @kalianrobot
+/.claude/                     @kalianrobot
+/firestore.rules              @kalianrobot
+/storage.rules                @kalianrobot
+/firebase.json                @kalianrobot
+/.firebaserc                  @kalianrobot
+/firebase-applet-config.json  @kalianrobot
+/functions/                   @kalianrobot
+/scripts/                     @kalianrobot
+/package.json                 @kalianrobot
+/package-lock.json            @kalianrobot
+/AGENTS.md                    @kalianrobot
+/CLAUDE.md                    @kalianrobot
+/SECURITY_SPEC.md             @kalianrobot

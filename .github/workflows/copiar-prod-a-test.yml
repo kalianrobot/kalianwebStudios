@@ -30,6 +30,9 @@ jobs:
   copiar:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    # Lee producción: necesita FIREBASE_SERVICE_ACCOUNT, que vive en este
+    # environment (SECURITY_SPEC.md §7).
+    environment: production
 
     steps:
       - name: Comprobar confirmación

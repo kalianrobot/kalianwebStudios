@@ -91,6 +91,21 @@ explícale a Richie por qué:
 
 ## 3. Cómo trabajar en cada cambio
 
+### Antes de nada: la rama de partida (Codex Cloud y similares)
+
+La rama por defecto del repo es `main`, así que tu entorno puede arrancar
+desde `main`. **No trabajes sobre `main`.** Antes de tocar ningún fichero:
+
+1. `git fetch origin test`
+2. Crea tu rama desde `origin/test`: `git checkout -b codex/<descripcion-corta> origin/test`
+3. Al terminar, abre la PR con **base `test`**. Si la herramienta la propone
+   contra `main`, cámbiala a `test` antes de crearla.
+4. Si no puedes partir de `origin/test` o no puedes abrir la PR contra
+   `test`, para y avisa a Richie sin cambiar nada.
+
+Si te piden solo comprobar algo (probar la web, leer código, revisar datos),
+no crees ramas ni PRs.
+
 1. Parte de la última versión de `test`. **Un cambio por PR**, pequeño.
 2. **Cambios funcionales** (algo nuevo, una regla de negocio, datos que se
    guardan, permisos): antes de tocar código, sigue OpenSpec

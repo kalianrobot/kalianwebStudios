@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Reglas operativas para Claude Code en este repo. Se carga automáticamente en cada sesión. **No documenta el proyecto** — eso vive en `README.md`, `SPEC.md`, `DOCUMENTATION.md` y `SECURITY_SPEC.md`. Aquí solo va lo que afecta a **cómo** trabajas tú.
+Reglas operativas para Claude Code en este repo. Se carga automáticamente en cada sesión. Las mismas reglas, para ChatGPT/Codex y el gerente, están en `AGENTS.md`: **si cambias una regla aquí, cámbiala también allí** en el mismo PR. **No documenta el proyecto** — eso vive en `README.md`, `SPEC.md`, `DOCUMENTATION.md` y `SECURITY_SPEC.md`. Aquí solo va lo que afecta a **cómo** trabajas tú.
 
 ---
 

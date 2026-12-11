@@ -14,10 +14,13 @@ jobs:
   deploy:
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
+    # El secreto FIREBASE_SERVICE_ACCOUNT vive en este environment, que solo puede usar la rama
+    # `main` (SECURITY_SPEC.md §7).
+    environment: production
 
     steps:
       # Seguro: el filtro branches:[main] de workflow_run rechaza disparos desde
-      # forks (refs/pull/N/head, no main). Repo privado, sin PRs externos.
+      # forks (refs/pull/N/head, no main). Repo público: los PRs de forks no reciben secretos.
       - uses: actions/checkout@v4 # nosemgrep: yaml.github-actions.security.workflow-run-target-code-checkout.workflow-run-target-code-checkout
         with:
           ref: ${{ github.event.workflow_run.head_sha }}

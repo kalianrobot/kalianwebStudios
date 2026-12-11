@@ -55,6 +55,8 @@ firebase.json       # Hosting + CSP + functions + emuladores
 Las decisiones arquitectónicas o de producto que afecten al código se actualizan en `SPEC.md` en el mismo PR que las introduce. Las reglas de negocio o cambios de flujo de usuario, en `DOCUMENTATION.md`.
 
 > Si trabajas con **Claude Code** en este repo, hay un `CLAUDE.md` con las reglas operativas del agente (idioma, workflow git, trampas conocidas, qué no hacer). Se carga automáticamente en cada sesión.
+>
+> Si trabajas con **ChatGPT / Codex** u otra IA (por ejemplo, el gerente), las mismas reglas están explicadas en `AGENTS.md`, que Codex lee automáticamente.
 
 ---
 

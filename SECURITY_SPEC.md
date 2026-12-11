@@ -233,8 +233,11 @@ Roles que **NO** se otorgan:
 
 | Secret | Origen | Uso |
 |---|---|---|
-| `FIREBASE_SERVICE_ACCOUNT` | JSON descargado de GCP Console (paso de alta del SA) | Auth deploy |
+| `FIREBASE_SERVICE_ACCOUNT` | JSON descargado de GCP Console (paso de alta del SA) | Auth deploy a producción. **Secreto del environment `production`**, no del repo |
 | `VITE_FIREBASE_*` (×7) | Firebase Console → Project settings → SDK setup | Inyectados en `npm run build` |
+| `FIREBASE_SERVICE_ACCOUNT_TEST`, `TEST_VITE_FIREBASE_*` | Proyecto Firebase de test | Preview, web de pruebas fija y QA. Secretos del repo: solo dan acceso al proyecto de test |
+
+El environment `production` (Settings → Environments) solo admite la rama `main` como rama de despliegue. Lo usan `cd.yml` y `copiar-prod-a-test.yml`. Así, un workflow modificado en una rama de trabajo (por ejemplo `gerente/...` o `codex/...`) no puede leer la credencial de producción aunque su autor tenga permiso de escritura en el repo.
 
 ### Invariantes operativos
 
@@ -242,3 +245,31 @@ Roles que **NO** se otorgan:
 - **Sin `--force` en el deploy**: si Firebase iba a borrar una function, falla y se revisa manualmente. Nunca añadir `--force` sin permiso explícito.
 - **Deploy parcial no transaccional**: `firebase deploy` despliega target a target. Si hosting OK y functions falla, queda inconsistente. Aceptable para este proyecto (volumen bajo, rollback con re-deploy del commit anterior).
 - **Channels de preview**: no se usan. Toda PR se valida con CI; el merge a `main` va directo a producción.
+
+---
+
+## 8. Acceso del gerente y de su IA al repo
+
+El repo es público. El gerente trabaja con su propia cuenta de GitHub y una IA (ChatGPT/Codex) que lee `AGENTS.md`. Nada de la seguridad depende de que él o su IA sigan bien las instrucciones: lo garantizan las reglas de GitHub.
+
+### Invariantes
+
+- El gerente es colaborador del repo (cuenta personal de `kalianrobot`: los colaboradores tienen escritura, nunca admin): no puede cambiar reglas, secretos ni environments.
+- **`main`**: solo entra por PR `test` → `main` con 1 aprobación del responsable técnico (code owner). Sin push directo, sin force-push, sin borrado.
+- **`test`**: solo entra por PR con el check `test` (CI) en verde. El gerente puede mergear sus PRs sin aprobación salvo que toquen ficheros de `.github/CODEOWNERS`, que necesitan la del responsable técnico.
+- La credencial de producción solo es accesible desde `main` (environment `production`, ver §7).
+- Las reglas de las ramas no tienen excepciones para Write. El rol **Repository admin** (solo el responsable técnico) puede saltarse la aprobación **únicamente en PR** (modo "For pull requests only"), porque GitHub no deja aprobar tus propios PRs y los `test` → `main` los abre él.
+
+### Checklist de configuración en GitHub (manual, Settings)
+
+- [x] Rules → `protect-main`: añadir "Require a pull request before merging" con 1 aprobación, "Require review from Code Owners" y "Require approval of the most recent reviewable push". Mantener el check `test`, bloqueo de borrado y de force-push.
+- [x] Rules → `protect-main` y `testPR`: en "Bypass list", añadir **Repository admin** en modo "For pull requests only".
+- [x] Rules → `testPR`: activar "Require review from Code Owners" (sigue con 0 aprobaciones para lo demás).
+- [x] Environments → crear `production`; en "Deployment branches and tags", solo `main`. Sin revisor obligatorio (decidido: cada despliegue no espera clic).
+- [x] Mover `FIREBASE_SERVICE_ACCOUNT` de los secretos del repo a los del environment `production`, y borrarlo de los del repo. Borrados también `VITE_BREVO_API_KEY` y `VITE_BREVO_NEWSLETTER_LIST_ID` (sin uso desde el hallazgo C1).
+- [ ] Rotar la key del Service Account de producción si se sospecha que ha podido salir del repo (ver §7). Diciembre 2026: se reutilizó la key existente; rotación pospuesta por decisión del responsable técnico.
+- [x] Collaborators → invitar al gerente (cuenta `kalianhkg`, aceptada). En un repo de cuenta personal no se elige rol: el colaborador recibe escritura, nunca admin.
+- [ ] Pedirle al gerente que active 2FA en su cuenta.
+- [ ] Instalar la app **ChatGPT Codex Connector** en la cuenta `kalianrobot` solo para este repositorio (la tiene que instalar el propietario; el gerente no puede). Entorno de Codex Cloud del gerente creado con rama base `test`.
+- [ ] Comprobar en Actions → CD que el primer despliegue a producción tras el cambio usa el environment `production` y sale en verde.
+

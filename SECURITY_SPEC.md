@@ -254,7 +254,7 @@ El repo es público. El gerente trabaja con su propia cuenta de GitHub y una IA 
 
 ### Invariantes
 
-- El gerente es colaborador con rol **Write** (nunca Maintain ni Admin): no puede cambiar reglas, secretos ni environments.
+- El gerente es colaborador del repo (cuenta personal de `kalianrobot`: los colaboradores tienen escritura, nunca admin): no puede cambiar reglas, secretos ni environments.
 - **`main`**: solo entra por PR `test` → `main` con 1 aprobación del responsable técnico (code owner). Sin push directo, sin force-push, sin borrado.
 - **`test`**: solo entra por PR con el check `test` (CI) en verde. El gerente puede mergear sus PRs sin aprobación salvo que toquen ficheros de `.github/CODEOWNERS`, que necesitan la del responsable técnico.
 - La credencial de producción solo es accesible desde `main` (environment `production`, ver §7).
@@ -262,12 +262,14 @@ El repo es público. El gerente trabaja con su propia cuenta de GitHub y una IA 
 
 ### Checklist de configuración en GitHub (manual, Settings)
 
-- [ ] Rules → `protect-main`: añadir "Require a pull request before merging" con 1 aprobación, "Require review from Code Owners" y "Require approval of the most recent reviewable push". Mantener el check `test`, bloqueo de borrado y de force-push.
-- [ ] Rules → `protect-main` y `testPR`: en "Bypass list", añadir **Repository admin** en modo "For pull requests only".
-- [ ] Rules → `testPR`: activar "Require review from Code Owners" (sigue con 0 aprobaciones para lo demás).
-- [ ] Environments → crear `production`; en "Deployment branches and tags", solo `main`. Revisor obligatorio: opcional (si se activa, cada despliegue a producción espera un clic).
-- [ ] Mover `FIREBASE_SERVICE_ACCOUNT` de los secretos del repo a los del environment `production`, y borrarlo de los del repo.
-- [ ] Rotar la key del Service Account de producción si se sospecha que ha podido salir del repo (ver §7).
-- [ ] Collaborators → aceptar al gerente con rol **Write**. Pedirle que active 2FA en su cuenta.
-- [ ] Al conectar ChatGPT/Codex a GitHub, dar acceso solo a este repositorio.
+- [x] Rules → `protect-main`: añadir "Require a pull request before merging" con 1 aprobación, "Require review from Code Owners" y "Require approval of the most recent reviewable push". Mantener el check `test`, bloqueo de borrado y de force-push.
+- [x] Rules → `protect-main` y `testPR`: en "Bypass list", añadir **Repository admin** en modo "For pull requests only".
+- [x] Rules → `testPR`: activar "Require review from Code Owners" (sigue con 0 aprobaciones para lo demás).
+- [x] Environments → crear `production`; en "Deployment branches and tags", solo `main`. Sin revisor obligatorio (decidido: cada despliegue no espera clic).
+- [x] Mover `FIREBASE_SERVICE_ACCOUNT` de los secretos del repo a los del environment `production`, y borrarlo de los del repo. Borrados también `VITE_BREVO_API_KEY` y `VITE_BREVO_NEWSLETTER_LIST_ID` (sin uso desde el hallazgo C1).
+- [ ] Rotar la key del Service Account de producción si se sospecha que ha podido salir del repo (ver §7). Diciembre 2026: se reutilizó la key existente; rotación pospuesta por decisión del responsable técnico.
+- [x] Collaborators → invitar al gerente (cuenta `kalianhkg`, aceptada). En un repo de cuenta personal no se elige rol: el colaborador recibe escritura, nunca admin.
+- [ ] Pedirle al gerente que active 2FA en su cuenta.
+- [ ] Instalar la app **ChatGPT Codex Connector** en la cuenta `kalianrobot` solo para este repositorio (la tiene que instalar el propietario; el gerente no puede). Entorno de Codex Cloud del gerente creado con rama base `test`.
+- [ ] Comprobar en Actions → CD que el primer despliegue a producción tras el cambio usa el environment `production` y sale en verde.
 
